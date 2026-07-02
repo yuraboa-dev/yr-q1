@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>슬기로운 직장생활 서바이벌</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            touch-action: manipulation;
+            transition: background-color 0.1s;
+        }
+        .text-neon-yellow { color: #ccff00; }
+        .text-neon-blue { color: #00eeff; }
+        .text-neon-pink { color: #ff00aa; }
+        
+        /* 기본 버튼 스타일 (선택 안 됨) */
+        .btn-default { background-color: #18181b; border: 4px solid #3f3f46; opacity: 0.6; }
+        /* A 선택 스타일 */
+        .btn-a-active { background-color: #0a192f; border: 4px solid #00eeff; opacity: 1; transform: scale(1.02); }
+        /* B 선택 스타일 */
+        .btn-b-active { background-color: #27141f; border: 4px solid #ff00aa; opacity: 1; transform: scale(1.02); }
+
+        .flash-effect { animation: flashBg 0.2s ease-out; }
+        @keyframes flashBg {
+            0% { background-color: #ffffff; }
+            100% { background-color: #000000; }
+        }
+
+        .bounce { animation: bounceEffect 0.3s ease-out; }
+        @keyframes bounceEffect {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.96); }
+        }
+
+        .shake-error { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+        
+        .fade-in { animation: fadeIn 0.4s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body id="main-body" class="flex flex-col items-center min-h-screen p-4">
+
+    <div id="app-container" class="w-full max-w-md w-full flex-grow flex flex-col">
+        
+        <!-- ================= [1. 인트로 화면] ================= -->
+        <div id="screen-intro" class="flex-grow flex flex-col justify-center text-center mt-10 fade-in">
+            <div class="text-[5rem] mb-4">🏢</div>
+            <h1 class="text-4xl font-black text-neon-yellow mb-4 leading-tight">슬기로운<br>직장 서바이벌</h1>
+            <p class="text-xl text-stone-300 mb-10 font-bold break-keep leading-relaxed">
+                내가 진짜 회사에 간다면<br>어떤 동료일까?<br>
+                30가지 딜레마를 해결해 봐!
+            </p>
+            <div class="bg-zinc-900 border border-zinc-700 p-4 rounded-xl mb-6 text-sm text-stone-400 font-bold break-keep">
+                💡 <span class="text-neon-yellow">선택지는 1개만 골라도 되고, 두 마리 토끼를 다 잡고 싶다면 2개를 모두 선택할 수도 있습니다!</span>
+            </div>
+            <button onclick="startGame()" class="w-full bg-[#ccff00] text-black font-black py-6 rounded-3xl text-2xl active:scale-95 transition-transform shadow-[0_0_20px_#ccff00]">
+                출근하기 🚀
+            </button>
+            <p class="mt-6 text-stone-500 text-lg font-bold">소리를 켜면 더 재밌어요 🔊</p>
+        </div>
+
+        <!-- ================= [2. 게임 화면] ================= -->
+        <div id="screen-game" class="hidden flex-grow flex flex-col mt-2 fade-in">
+            <div class="mb-4">
+                <div class="flex justify-between items-end mb-2">
+                    <span class="text-2xl font-black text-neon-yellow">미션 <span id="q-num">1</span></span>
+                    <span class="text-xl text-stone-400 font-bold"><span id="curr-idx">1</span> / 30</span>
+                </div>
+                <div class="w-full bg-zinc-800 h-4 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-[#ccff00] h-full transition-all duration-300" style="width: 3.3%"></div>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 border-2 border-zinc-700 rounded-3xl p-6 mb-5 flex-grow flex flex-col justify-center shadow-lg">
+                <span class="text-neon-pink font-black text-2xl mb-2 block">🚨 상황 발생!</span>
+                <p id="question-text" class="text-2xl font-bold leading-relaxed break-keep text-white"></p>
+            </div>
+
+            <p class="text-center text-stone-400 mb-3 font-bold text-lg">어떻게 해결할까?</p>
+
+            <!-- 선택 버튼 -->
+            <div class="space-y-3 mb-4">
+                <button id="btn-a" onclick="toggleOption('A')" class="btn-default w-full p-5 rounded-2xl text-left transition-all duration-200">
+                    <span class="text-neon-blue font-black text-xl block mb-1">1번 행동</span>
+                    <span id="opt-a" class="text-lg font-bold text-white break-keep leading-snug"></span>
+                </button>
+                <button id="btn-b" onclick="toggleOption('B')" class="btn-default w-full p-5 rounded-2xl text-left transition-all duration-200">
+                    <span class="text-neon-pink font-black text-xl block mb-1">2번 행동</span>
+                    <span id="opt-b" class="text-lg font-bold text-white break-keep leading-snug"></span>
+                </button>
+            </div>
+
+            <button id="btn-next" onclick="nextQuestion()" class="w-full bg-zinc-700 text-stone-400 font-black py-5 rounded-2xl text-xl transition-colors duration-300 mt-auto mb-2">
+                선택 완료 ➔
+            </button>
+        </div>
+
+        <!-- ================= [3. 결과 화면] ================= -->
+        <div id="screen-result" class="hidden flex-grow flex flex-col text-left py-6 fade-in">
+            <div class="text-center mb-6">
+                <div class="text-[4rem] mb-2">🏆</div>
+                <h2 class="text-3xl font-black text-neon-yellow mb-2">나의 직장 생존 타입</h2>
+                <p class="text-lg text-stone-300 font-bold">당신은 이런 스타일의 직장인입니다!</p>
+            </div>
+            
+            <div class="bg-zinc-900 border-4 border-zinc-700 rounded-3xl p-6 mb-6">
+                <div id="result-content" class="space-y-5"></div>
+            </div>
+
+            <div class="space-y-3 mt-auto">
+                <button onclick="copyResult()" class="w-full bg-[#ccff00] text-black font-black py-5 rounded-2xl text-2xl active:scale-95 shadow-[0_0_15px_#ccff00]">
+                    📋 결과 복사하기
+                </button>
+                <button onclick="location.reload()" class="w-full bg-zinc-800 text-white font-bold py-4 rounded-2xl text-xl active:scale-95">
+                    다시 출근하기 🔄
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 30문항 (A: 관계/협력 중심, B: 업무/효율/원칙 중심)
+        const questions = [
+            { q: "팀 프로젝트(조별숙제)를 하는데 한 동료가 계속 놀고 안 한다!", a: "무슨 일 있는지 묻고 달래서 같이 끌고 간다.", b: "팀장(선생님)께 바로 보고하고 내 몫만 완벽히 챙긴다." },
+            { q: "회식(단합대회) 메뉴를 정해야 한다!", a: "나는 안 땡겨도 다수가 좋아하는 무난한 고기/피자.", b: "내가 진짜 먹고 싶어서 강력하게 밀어붙인 마라탕." },
+            { q: "열심히 준비하던 프로젝트가 갑자기 다 엎어졌다!", a: "멘붕 온 팀원들부터 모아서 토닥이며 멘탈을 챙긴다.", b: "당장 플랜B를 짜고 각자 다시 할 일을 분담한다." },
+            { q: "실수로 상사(선생님)의 아끼는 컵을 깼다!", a: "눈물 그렁그렁하게 죄송하다고 백 번 사과한다.", b: "당장 다이소로 뛰어가 똑같은 걸 어떻게든 사 온다." },
+            { q: "동료가 오늘 헤어스타일을 이상하게 바꿨다.", a: "상처받을까 봐 '오~ 개성 있는데?' 하고 돌려 말한다.", b: "'너 머리 왜 그래?' 하고 팩트를 시원하게 꽂는다." },
+            { q: "야심 차게 준비한 발표를 완전 폭망했다.", a: "'다들 너무 고생했어ㅠㅠ' 단톡방에 위로를 돌린다.", b: "'다음엔 피피티에서 이 부분 빼자' 피드백부터 남긴다." },
+            { q: "신입사원(전학생)이 혼자 구석에서 밥을 먹고 있다.", a: "외로울까 봐 당장 뛰어가서 내 옆으로 데려와 앉힌다.", b: "갑자기 다가가면 부담스러울까 봐 일단 거리를 두고 지켜본다." },
+            { q: "내일까지 무조건 다 해야 하는 업무 폭탄이 떨어졌다!", a: "동료들이랑 통화/카톡 하면서 같이 울면서 한다.", b: "방에 틀어박혀 비행기 모드 켜고 초집중해서 혼자 끝낸다." },
+            { q: "내가 팀장(반장)이라서 회의 룰을 정해야 한다면?", a: "'너희는 어떻게 생각해?' 팀원들의 의견부터 먼저 묻는다.", b: "'내가 생각해 온 룰은 이거야' 바로 명확하게 통보한다." },
+            { q: "헐! 회사(학교) 지각 1분 전이다!", a: "상사(친구)에게 '저 좀 늦어요 죄송해요 ㅠㅠ' 연락부터 한다.", b: "연락할 시간도 아깝다! 입에 빵 물고 일단 뛴다." },
+            { q: "일을 너무 잘해서 폭풍 칭찬을 받았을 때!", a: "'아유~ 다 같이 고생한 덕분이죠!' 겸손하게 말한다.", b: "'제가 이거 하느라 3일 밤을 새웠습니다!' 내 성과를 뽐낸다." },
+            { q: "일이 너무 안 풀리고 킹받게 스트레스 받을 때?", a: "친구들 불러서 노래방 가거나 폭풍 수다로 풀어버린다.", b: "전기장판 틀고 이불 속에서 혼자만의 힐링 타임을 가진다." },
+            { q: "억울하게 내 잘못으로 오해받아 혼났다!", a: "분위기 망칠까 봐 일단 '죄송합니다' 하고 나중에 푼다.", b: "그 자리에서 육하원칙으로 내 잘못이 아님을 조목조목 따진다." },
+            { q: "회의(학급 회의) 시간에 주로 나의 모습은?", a: "남들이 낸 아이디어에 '오! 좋다!' 폭풍 리액션 봇.", b: "'저는 이런 아이디어가 있습니다!' 끝없는 아이디어 뱅크." },
+            { q: "내 의견에 누군가 대놓고 '그건 별론데요?' 반대한다면?", a: "(속상하지만) 겉으로는 티 안 내고 웃어넘긴다.", b: "(전투력 상승) '어떤 부분이 별로인지 구체적으로 말씀해주시죠.'" },
+            { q: "진짜 중요하고 엄청 빡센 임무를 누군가 맡아야 한다.", a: "'제가 할 수 있을까요...' 속으로 오만가지 고민을 한다.", b: "'제가 해보겠습니다!' 일단 무조건 저지르고 본다." },
+            { q: "제일 친한 동료(친구)와 1등 자리를 두고 경쟁하게 됐다!", a: "우정이 먼저지! 너무 피 터지게 싸우면서 상처 주진 않는다.", b: "승부는 승부! 친구라도 봐주지 않고 내 전력을 다한다." },
+            { q: "약속 시간에 친구(동료)가 30분이나 늦게 나타났다.", a: "'무슨 일 있었어? 다친 건 아니지?' 걱정부터 해준다.", b: "'왜 늦은 거야? 늦을 거면 미리 연락하지' 지각 이유부터 묻는다." },
+            { q: "다수결 결과가 내 생각과 완전 다르게 나왔다.", a: "'다수가 맞겠지 뭐~' 쿨하고 깔끔하게 결과에 승복한다.", b: "'근데 이건 이래서 문제가...' 끝까지 내 의견을 설득해 본다." },
+            { q: "드디어 퇴근(하교)! 집에 가는 길 나의 기분은?", a: "'애들아 피방 가자! 마라탕 먹자!' 밖에서 놀 생각에 짜릿함.", b: "'아무도 날 찾지 마...' 내 침대로 다이빙할 생각에 짜릿함." },
+            { q: "쉬는 날/주말에 일(숙제) 관련 카톡이 울렸다!", a: "마음이 불편해서 일단 읽고 급한 건지 답장해 준다.", b: "'오늘은 주말입니다' 알림 끄고 무시한 뒤 월요일에 본다." },
+            { q: "내가 생각할 때 최악의 밉상 동료(친구) 유형은?", a: "일은 잘하지만 말 거칠게 하고 이기적으로 행동하는 싸가지.", b: "성격은 천사인데 일을 너무 못해서 내 일까지 늘리는 민폐." },
+            { q: "어려운 상사(담임쌤)가 '오늘 점심 나랑 먹을까?' 한다면?", a: "'네! 좋아요!' (억지로) 웃으며 따라가서 밥 먹고 온다.", b: "'아, 저 오늘 중요한 선약이 있어서요...' 어떻게든 철벽 친다." },
+            { q: "탕비실(매점)에 내가 제일 좋아하는 간식이 딱 하나 남았다!", a: "옆에 있는 동료에게 '너 먹을래?' 하고 슬쩍 양보해 본다.", b: "내가 먼저 발견한 거니까 눈치 안 보고 당당하게 뜯어 먹는다." },
+            { q: "내 아이디어를 얄미운 동료가 마치 자기 것인 척 발표한다!", a: "당황스럽지만 그 자리에서 무안할까 봐 꾹 참고 가만히 있는다.", b: "'어? 그건 제가 어제 회의 때 냈던 의견이랑 똑같네요?' 꼽을 준다." },
+            { q: "누가 봐도 폭망할 것 같은 프로젝트를 억지로 맡았다면?", a: "'우리 그래도 다 같이 으쌰으쌰 힘내보자 ㅠㅠ' 분위기부터 조성.", b: "'이건 안 됩니다. 플랜과 예산을 전면 수정해야 합니다' 현실 직시." },
+            { q: "회사(학교) 불만을 SNS에 올리고 싶을 때", a: "진짜 친한 친구들만 볼 수 있게 비밀 계정(친한친구)으로 올린다.", b: "답답한 거 못 참지! 시원하게 올리고 누가 보든 말든 마이웨이." },
+            { q: "점심시간, 내 자리에서 조용히 자고 싶은데 옆에서 시끄럽게 떠든다!", a: "분위기 깰까 봐 이어폰 볼륨 최대로 꽂고 그냥 내가 참는다.", b: "'저기요, 조금만 조용히 해줄 수 있어요?' 당당하게 말한다." },
+            { q: "띠동갑 어린 후배(동생)가 건방지게 반말 섞어서 대답한다면?", a: "'요즘 애들은 다 저런가?' 하고 기분 나빠도 속으로 삼킨다.", b: "'근데 왜 반말을 하죠? 선 지키세요.' 그 자리에서 확실히 기강을 잡는다." },
+            { q: "팀(반) 전체의 우승 vs 나의 개인적인 성과 향상", a: "내가 희생하더라도 우리 팀이 다 같이 1등 하는 게 더 뿌듯하다.", b: "팀 우승도 좋지만 일단 내 능력을 인정받고 스펙 쌓는 게 먼저다." }
+        ];
+
+        // 4가지 세분화된 결과 유형
+        const resultTypes = {
+            perfect: {
+                title: "갓벽주의 워커홀릭 🦸‍♂️",
+                color: "text-neon-yellow",
+                desc: "인간관계도, 일의 효율도 모두 놓치고 싶지 않은 진정한 욕심쟁이! 두 마리 토끼를 다 잡으려다 남들보다 2배로 바쁘게 살아갑니다.",
+                strength: "어떤 상황에서도 최적의 타협점을 찾아내는 뛰어난 밸런스 감각과 헌신적인 태도.",
+                advice: "가끔은 둘 중 하나를 쿨하게 포기하는 용기도 필요해요. 다 짊어지려다 번아웃이 올 수 있으니 나부터 챙기세요!"
+            },
+            peace: {
+                title: "우리 팀의 평화 요정 🧚‍♂️",
+                color: "text-neon-blue",
+                desc: "업무의 효율성보다 사람들과의 따뜻한 관계가 먼저! 갈등을 극도로 싫어하고 둥글둥글하게 팀워크를 이끄는 힐러입니다.",
+                strength: "최고의 친화력! 당신 곁에는 늘 사람들이 모이고 삭막했던 공간도 따뜻해집니다.",
+                advice: "너무 남의 눈치를 보다가 정작 내 몫을 뺏길 수 있어요. 할 말은 당당하게 하고 나쁜 사람도 되어보는 연습을 해봐요."
+            },
+            bulldozer: {
+                title: "팩트폭격 불도저 🚜",
+                color: "text-neon-pink",
+                desc: "사사로운 감정에 휩쓸리지 않고 맡은 목표를 향해 직진하는 돌격대장! 눈치 보기보다는 효율과 성과가 최우선입니다.",
+                strength: "최고의 실행력! 어떤 꼬인 문제라도 단번에 쳐내서 동료들이 당신의 문제해결 능력을 믿고 의지합니다.",
+                advice: "팩트폭격도 좋지만, 가끔은 힘들어하는 동료에게 '수고했어'라고 빈말(?)이라도 해주는 훈훈한 센스가 필요해요!"
+            },
+            chameleon: {
+                title: "눈치백단 카멜레온 🦎",
+                color: "text-stone-300",
+                desc: "한쪽으로 치우치지 않고 상황과 상대방에 따라 관계와 효율 사이를 자유롭게 넘나드는 진정한 사회생활 만렙입니다.",
+                strength: "엄청난 유연함! 어떤 꼰대 상사를 만나도, 어떤 빌런 팀원을 만나도 부드럽게 맞춰 살아남는 생존형 인재입니다.",
+                advice: "상황에 맞추느라 가끔은 '나만의 뚜렷한 색깔'이 부족해 보일 수 있어요. 내가 진짜 원하는 우선순위가 뭔지 고민해 보세요!"
+            }
+        };
+
+        let currentIdx = 0;
+        let selectedA = false;
+        let selectedB = false;
+
+        let scoreA = 0;    // 관계 중심만 선택
+        let scoreB = 0;    // 효율 중심만 선택
+        let scoreBoth = 0; // 둘 다 선택 (타협)
+
+        let audioCtx = null;
+        let finalTypeKey = "";
+
+        // 효과음 재생
+        function playSound(type) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'tick') osc.frequency.value = 800;
+            else if (type === 'next') osc.frequency.value = 600;
+            else if (type === 'error') osc.frequency.value = 200;
+            else if (type === 'end') osc.frequency.value = 1000;
+            
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function triggerFlash() {
+            const body = document.getElementById('main-body');
+            body.classList.remove('flash-effect');
+            void body.offsetWidth; 
+            body.classList.add('flash-effect');
+        }
+
+        function startGame() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = questions[currentIdx];
+            document.getElementById('curr-idx').innerText = currentIdx + 1;
+            document.getElementById('q-num').innerText = currentIdx + 1;
+            document.getElementById('progress-bar').style.width = ((currentIdx + 1) / 30 * 100) + '%';
+            
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('opt-a').innerText = qData.a;
+            document.getElementById('opt-b').innerText = qData.b;
+
+            // 선택 초기화
+            selectedA = false;
+            selectedB = false;
+            updateBtnUI();
+        }
+
+        // 버튼 토글 로직 (다중 선택 허용)
+        function toggleOption(opt) {
+            playSound('tick');
+            if (opt === 'A') selectedA = !selectedA;
+            if (opt === 'B') selectedB = !selectedB;
+            updateBtnUI();
+        }
+
+        function updateBtnUI() {
+            const btnA = document.getElementById('btn-a');
+            const btnB = document.getElementById('btn-b');
+            const btnNext = document.getElementById('btn-next');
+
+            // A버튼 스타일
+            if (selectedA) {
+                btnA.className = "btn-a-active w-full p-5 rounded-2xl text-left transition-all duration-200";
+            } else {
+                btnA.className = "btn-default w-full p-5 rounded-2xl text-left transition-all duration-200";
+            }
+
+            // B버튼 스타일
+            if (selectedB) {
+                btnB.className = "btn-b-active w-full p-5 rounded-2xl text-left transition-all duration-200";
+            } else {
+                btnB.className = "btn-default w-full p-5 rounded-2xl text-left transition-all duration-200";
+            }
+
+            // 다음 버튼 활성화 상태 시각화
+            if (selectedA || selectedB) {
+                btnNext.className = "w-full bg-[#ccff00] text-black font-black py-5 rounded-2xl text-xl transition-all duration-300 mt-auto mb-2 shadow-[0_0_15px_rgba(204,255,0,0.5)] transform hover:scale-105";
+                if (selectedA && selectedB) {
+                    btnNext.innerHTML = "두 마리 토끼 다 잡기! 🚀";
+                } else {
+                    btnNext.innerHTML = "선택 완료 ➔";
+                }
+            } else {
+                btnNext.className = "w-full bg-zinc-800 text-stone-500 font-black py-5 rounded-2xl text-xl transition-all duration-300 mt-auto mb-2";
+                btnNext.innerHTML = "버튼을 선택해주세요";
+            }
+        }
+
+        function nextQuestion() {
+            const btnNext = document.getElementById('btn-next');
+            
+            // 아무것도 선택 안 했을 때
+            if (!selectedA && !selectedB) {
+                playSound('error');
+                btnNext.classList.remove('shake-error');
+                void btnNext.offsetWidth;
+                btnNext.classList.add('shake-error');
+                return;
+            }
+
+            playSound('next');
+            
+            // 두 개 다 선택하면 플래시 효과
+            if (selectedA && selectedB) {
+                triggerFlash();
+                scoreBoth++;
+            } else if (selectedA) {
+                scoreA++;
+            } else if (selectedB) {
+                scoreB++;
+            }
+
+            if (currentIdx < 29) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            playSound('end');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            // 결과 분석 로직 (4가지 유형)
+            if (scoreBoth >= 10) {
+                finalTypeKey = 'perfect'; // 둘 다 잡으려는 욕심쟁이
+            } else if (scoreA > scoreB + 4) {
+                finalTypeKey = 'peace'; // 관계형 우세
+            } else if (scoreB > scoreA + 4) {
+                finalTypeKey = 'bulldozer'; // 효율형 우세
+            } else {
+                finalTypeKey = 'chameleon'; // 비등비등함
+            }
+
+            const data = resultTypes[finalTypeKey];
+
+            const resultHTML = `
+                <div class="mb-5 text-center">
+                    <h3 class="text-3xl font-black ${data.color} mb-3">${data.title}</h3>
+                    <p class="text-xl text-white font-bold leading-relaxed break-keep">${data.desc}</p>
+                </div>
+                
+                <div class="bg-zinc-800 p-4 rounded-2xl mb-4 border-l-4 border-neon-yellow">
+                    <h4 class="text-neon-yellow font-bold text-lg mb-1">✨ 직장에서 나의 무기는?</h4>
+                    <p class="text-stone-300 font-bold leading-snug break-keep">${data.strength}</p>
+                </div>
+
+                <div class="bg-zinc-800 p-4 rounded-2xl mb-4 border-l-4 border-stone-400">
+                    <h4 class="text-stone-400 font-bold text-lg mb-1">🌱 성공을 위한 뼈때리는 조언</h4>
+                    <p class="text-stone-300 font-bold leading-snug break-keep">${data.advice}</p>
+                </div>
+
+                <div class="mt-6 pt-5 border-t-2 border-zinc-800 text-lg font-bold flex flex-col space-y-2 text-center">
+                    <p class="text-neon-blue">💙 '사람이 먼저' 배려 선택 : ${scoreA}번</p>
+                    <p class="text-neon-pink">🔥 '효율이 최고' 직진 선택 : ${scoreB}번</p>
+                    <p class="text-neon-yellow">🤝 '둘 다 포기 못해' 타협 선택 : ${scoreBoth}번</p>
+                </div>
+            `;
+            
+            document.getElementById('result-content').innerHTML = resultHTML;
+        }
+
+        function copyResult() {
+            const data = resultTypes[finalTypeKey];
+            const text = `[나의 직장 생존 테스트]\n\n나는 회사(학교)에 가면 '${data.title}' 스타일이야!\n\n✨ 나의 무기: ${data.strength}\n\n💙 배려: ${scoreA}번\n🔥 직진: ${scoreB}번\n🤝 타협: ${scoreBoth}번\n\n#직장서바이벌 #진로탐색`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('복사 성공! 친구들과 누가 제일 빌런(?)인지 비교해 보세요!');
+            });
+        }
+    </script>
+</body>
+</html>
